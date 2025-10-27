@@ -1,97 +1,203 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# ShopHub - React Native E-commerce App
 
-# Getting Started
+A modern React Native application for browsing and managing product favorites with a clean, responsive design.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Features
 
-## Step 1: Start Metro
+- **Product Catalog**: Browse products from FakeStore API with images, titles, and prices
+- **Smart Search**: Real-time search functionality to find products by name
+- **Category Filtering**: Filter products by categories (All, Electronics, Jewelry, Men's Clothing, Women's Clothing)
+- **Favorites System**: Save favorite products with local persistence using AsyncStorage
+- **Product Details**: Detailed view with full descriptions and high-quality images
+- **Responsive Design**: Optimized for both Android and iOS devices
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Screenshots
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+The app features a clean interface with:
+- Header with brand name and favorites counter
+- Search bar for quick product finding
+- Category filter tabs
+- Product grid with heart icons for favorites
+- Detailed product view with descriptions
 
-```sh
-# Using npm
-npm start
+## Tech Stack
 
-# OR using Yarn
-yarn start
+- **React Native** 0.73+
+- **JavaScript** (ES6+)
+- **React Hooks** (useState, useEffect, useCallback, useMemo)
+- **AsyncStorage** for local data persistence
+- **FakeStore API** for product data
+
+## Project Structure
+
+```
+src/
+├── components/          # Reusable UI components
+│   ├── Header.jsx
+│   ├── ProductCard.jsx
+│   ├── ProductList.jsx
+│   ├── CategoryFilter.jsx
+│   └── SimpleSearchBar.jsx
+├── screens/            # Main app screens
+│   ├── HomeScreen.jsx
+│   ├── ProductDetailScreen.jsx
+│   └── FavoritesScreen.jsx
+├── services/           # API and data services
+│   ├── api.js
+│   └── favoritesService.js
+├── hooks/             # Custom React hooks
+│   └── useFavorites.js
+├── utils/             # Utility functions
+│   ├── responsive.js
+│   └── simpleSearch.js
+└── constants/         # App constants
+    └── colors.js
 ```
 
-## Step 2: Build and run your app
+## Installation & Setup
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+### Prerequisites
 
-### Android
+- Node.js (v16 or higher)
+- React Native CLI
+- Android Studio (for Android development)
+- Xcode (for iOS development, macOS only)
 
-```sh
-# Using npm
-npm run android
+### Installation Steps
 
-# OR using Yarn
-yarn android
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/Iamabdulsalam786/ShopHub.git
+   cd ShopHub
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **iOS Setup** (macOS only)
+   ```bash
+   cd ios
+   pod install
+   cd ..
+   ```
+
+4. **Run the application**
+
+   **For Android:**
+   ```bash
+   npx react-native run-android
+   ```
+
+   **For iOS:**
+   ```bash
+   npx react-native run-ios
+   ```
+
+## Development
+
+### Running in Development Mode
+
+Start the Metro bundler:
+```bash
+npx react-native start
 ```
 
-### iOS
+Then run the app on your preferred platform:
+```bash
+# Android
+npx react-native run-android
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
+# iOS
+npx react-native run-ios
 ```
 
-Then, and every time you update your native dependencies, run:
+### Building Release APK
 
-```sh
-bundle exec pod install
+To build a release APK for Android:
+
+```bash
+cd android
+./gradlew assembleRelease
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+The APK will be generated at:
+`android/app/build/outputs/apk/release/app-release.apk`
 
-```sh
-# Using npm
-npm run ios
+## Key Features Implementation
 
-# OR using Yarn
-yarn ios
-```
+### Product Listing
+- Fetches data from FakeStore API
+- Displays products in a responsive grid layout
+- Shows product images, titles, and prices
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+### Search Functionality
+- Real-time search as user types
+- Searches through product titles
+- Instant results without API calls
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+### Category Filtering
+- Dynamic category loading from API
+- Smooth category switching
+- Cached results for better performance
 
-## Step 3: Modify your app
+### Favorites System
+- Heart icon toggle on product cards
+- Local storage using AsyncStorage
+- Persistent across app sessions
+- Dedicated favorites screen
 
-Now that you have successfully run the app, let's make changes!
+### Responsive Design
+- Adaptive layouts for different screen sizes
+- Platform-specific styling (iOS/Android)
+- Optimized touch targets and spacing
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+## API Integration
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+The app integrates with [FakeStore API](https://fakestoreapi.com/) for:
+- Product data fetching
+- Category information
+- Product images and details
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+## Performance Optimizations
 
-## Congratulations! :tada:
+- **Memoization**: Used useMemo and useCallback for expensive operations
+- **Caching**: Product data cached to reduce API calls
+- **Lazy Loading**: Components loaded only when needed
+- **Image Optimization**: Efficient image loading and caching
 
-You've successfully run and modified your React Native App. :partying_face:
+## Code Quality
 
-### Now what?
+- **Functional Components**: All components use modern React patterns
+- **Custom Hooks**: Reusable logic extracted into custom hooks
+- **Error Handling**: Comprehensive error handling throughout the app
+- **Type Safety**: Consistent prop validation and error boundaries
+- **Clean Architecture**: Separation of concerns with proper folder structure
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+## Testing
 
-# Troubleshooting
+The app has been tested on:
+- Android devices (API 21+)
+- iOS devices (iOS 12+)
+- Various screen sizes and orientations
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+## Contributing
 
-# Learn More
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Test thoroughly
+5. Submit a pull request
 
-To learn more about React Native, take a look at the following resources:
+## License
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+This project is created for educational purposes as part of a React Native development assignment.
+
+## Contact
+
+For questions or feedback, please open an issue in the repository.
+
+---
+
+**Note**: This app is built using React Native and requires proper development environment setup for both Android and iOS platforms.

@@ -1,17 +1,29 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { View, TextInput, Text, StyleSheet } from 'react-native';
 import { Colors } from '../constants/colors';
 import { getResponsiveFontSize, getSpacing, isIOS } from '../utils/responsive';
 
 const SimpleSearchBar = ({ onSearch, placeholder = "Search products..." }) => {
   const [searchText, setSearchText] = useState('');
+  const [debouncedSearchText, setDebouncedSearchText] = useState('');
 
-  const handleTextChange = (text) => {
-    setSearchText(text);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchText(searchText);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchText]);
+
+  useEffect(() => {
     if (onSearch) {
-      onSearch(text);
+      onSearch(debouncedSearchText);
     }
-  };
+  }, [debouncedSearchText, onSearch]);
+
+  const handleTextChange = useCallback((text) => {
+    setSearchText(text);
+  }, []);
 
   return (
     <View style={styles.container}>

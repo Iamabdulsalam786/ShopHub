@@ -23,6 +23,11 @@ const ProductList = ({ onProductPress, searchText = '', selectedCategory = 'all'
 
   useEffect(() => {
     loadProducts();
+    
+    return () => {
+      setLoading(false);
+      setError(null);
+    };
   }, [selectedCategory]);
 
   const filteredProductsMemo = useMemo(() => {
@@ -37,34 +42,53 @@ const ProductList = ({ onProductPress, searchText = '', selectedCategory = 'all'
   }, [filteredProductsMemo]);
 
   const loadProducts = useCallback(async () => {
+    let isCancelled = false;
+    
     try {
       if (productsCache[selectedCategory]) {
-        setAllProducts(productsCache[selectedCategory]);
-        setFilteredProducts(productsCache[selectedCategory]);
-        setLoading(false);
+        if (!isCancelled) {
+          setAllProducts(productsCache[selectedCategory]);
+          setFilteredProducts(productsCache[selectedCategory]);
+          setLoading(false);
+        }
         return;
       }
 
-      setLoading(true);
-      setError(null);
+      if (!isCancelled) {
+        setLoading(true);
+        setError(null);
+      }
       
       let fetchedProducts;
       if (selectedCategory === 'all') {
         const response = await fetch('https://fakestoreapi.com/products');
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
         fetchedProducts = await response.json();
       } else {
         fetchedProducts = await fetchProductsByCategory(selectedCategory);
       }
       
-      setProductsCache(prev => ({ ...prev, [selectedCategory]: fetchedProducts }));
-      setAllProducts(fetchedProducts);
-      setFilteredProducts(fetchedProducts);
+      if (!isCancelled) {
+        setProductsCache(prev => ({ ...prev, [selectedCategory]: fetchedProducts }));
+        setAllProducts(fetchedProducts);
+        setFilteredProducts(fetchedProducts);
+      }
     } catch (err) {
-      setError(err.message);
-      console.error('Error loading products:', err);
+      if (!isCancelled) {
+        setError(err.message);
+        console.error('Error loading products:', err);
+      }
     } finally {
-      setLoading(false);
+      if (!isCancelled) {
+        setLoading(false);
+      }
     }
+    
+    return () => {
+      isCancelled = true;
+    };
   }, [selectedCategory]);
 
   const handleProductPress = useCallback((product) => {
@@ -94,6 +118,16 @@ const ProductList = ({ onProductPress, searchText = '', selectedCategory = 'all'
   ), [handleProductPress, handleToggleFavorite, isFavorite]);
 
   const keyExtractor = useCallback((item) => item.id.toString(), []);
+
+  const getItemLayout = useCallback((data, index) => {
+    const cardHeight = getSpacing(160) + getSpacing(16) + 60 + getSpacing(16); // image + padding + title + price
+    const separatorHeight = getSpacing(12);
+    return {
+      length: cardHeight,
+      offset: (cardHeight + separatorHeight) * Math.floor(index / 2),
+      index,
+    };
+  }, []);
 
   if (loading) {
     return (
@@ -131,12 +165,18 @@ const ProductList = ({ onProductPress, searchText = '', selectedCategory = 'all'
         data={filteredProducts}
         renderItem={renderProduct}
         keyExtractor={keyExtractor}
+        getItemLayout={getItemLayout}
         numColumns={2}
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
         columnWrapperStyle={styles.row}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         style={styles.flatList}
+        removeClippedSubviews={true}
+        maxToRenderPerBatch={10}
+        windowSize={10}
+        initialNumToRender={8}
+        updateCellsBatchingPeriod={50}
       />
     </View>
   );

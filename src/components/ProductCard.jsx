@@ -1,5 +1,5 @@
-import React, { useCallback } from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { View, Text, Image, StyleSheet, TouchableOpacity, Platform, ActivityIndicator } from 'react-native';
 import { Colors } from '../constants/colors';
 import { getCardWidth, getResponsiveFontSize, getSpacing, isIOS } from '../utils/responsive';
 
@@ -12,17 +12,47 @@ const ProductCard = ({
   isFavorite = false, 
   onToggleFavorite 
 }) => {
+  const [imageLoading, setImageLoading] = useState(true);
+  const [imageError, setImageError] = useState(false);
+
   const handleFavoritePress = useCallback((event) => {
-    event.stopPropagation(); // Prevent card press
+    event.stopPropagation();
     if (onToggleFavorite) {
       onToggleFavorite(id);
     }
   }, [id, onToggleFavorite]);
 
+  const handleImageLoad = useCallback(() => {
+    setImageLoading(false);
+    setImageError(false);
+  }, []);
+
+  const handleImageError = useCallback(() => {
+    setImageLoading(false);
+    setImageError(true);
+  }, []);
+
   return (
     <TouchableOpacity style={[styles.card, { width: getCardWidth() }]} onPress={onPress}>
       <View style={styles.imageContainer}>
-        <Image source={{ uri: image }} style={styles.image} />
+        {imageLoading && (
+          <View style={styles.imagePlaceholder}>
+            <ActivityIndicator size="small" color={Colors.primary} />
+          </View>
+        )}
+        {!imageError ? (
+          <Image 
+            source={{ uri: image }} 
+            style={styles.image}
+            onLoad={handleImageLoad}
+            onError={handleImageError}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={styles.imageError}>
+            <Text style={styles.errorText}>📷</Text>
+          </View>
+        )}
         <View style={styles.imageOverlay} />
         
         <TouchableOpacity 
@@ -87,6 +117,32 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     backgroundColor: 'rgba(0, 0, 0, 0.02)',
+  },
+  imagePlaceholder: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: Colors.surfaceSecondary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1,
+  },
+  imageError: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: Colors.surfaceSecondary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1,
+  },
+  errorText: {
+    fontSize: getResponsiveFontSize(24),
+    color: Colors.textSecondary,
   },
   content: {
     padding: getSpacing(16),
